@@ -1,0 +1,1550 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+<title>ChatInsight AI 输入法 · 企微家校沟通高保真交互原型</title>
+<style>
+  :root {
+    --bg-page: #0f172a;
+    --panel-bg: #1e293b;
+    --panel-border: #334155;
+    --wecom-header: #2c68b0;
+    --wecom-bg: #ededed;
+    --wecom-bubble-self: #cbe5ff;
+    --wecom-btn: #3975c6;
+    --kb-bg: #d1d5db;
+    --kb-ribbon: #f8fafc;
+    --kb-key: #ffffff;
+    --kb-key-fn: #abb3be;
+    --accent: #2563eb;
+    --green: #10b981;
+    --orange: #f59e0b;
+    --red: #ef4444;
+    --text-dark: #111827;
+    --text-muted: #64748b;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Microsoft YaHei", sans-serif;
+    background: radial-gradient(circle at top left, #1e293b 0%, #0b1120 100%);
+    color: #f8fafc;
+    min-height: 100vh;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    padding: 20px;
+    gap: 28px;
+  }
+
+  .workspace {
+    display: flex;
+    gap: 28px;
+    align-items: flex-start;
+    max-width: 1120px;
+    width: 100%;
+    justify-content: center;
+    flex-wrap: wrap;
+  }
+
+  /* ================= 手机壳与企微主界面 ================= */
+  .iphone-frame {
+    width: 382px;
+    height: 780px;
+    background: #000;
+    border-radius: 46px;
+    padding: 11px;
+    box-shadow: 0 25px 60px rgba(0,0,0,0.65), 0 0 0 2px #334155;
+    position: relative;
+    flex-shrink: 0;
+    display: flex;
+    flex-direction: column;
+  }
+
+  .screen {
+    background: var(--wecom-bg);
+    flex: 1;
+    border-radius: 36px;
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+    position: relative;
+    color: var(--text-dark);
+  }
+
+  /* iOS 状态栏 */
+  .status-bar {
+    height: 36px;
+    background: var(--wecom-header);
+    color: #fff;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 6px 20px 0;
+    font-size: 12px;
+    font-weight: 600;
+    flex-shrink: 0;
+  }
+  .dynamic-island {
+    width: 92px;
+    height: 22px;
+    background: #000;
+    border-radius: 14px;
+  }
+
+  /* 企微导航头 */
+  .wecom-nav {
+    background: var(--wecom-header);
+    color: #fff;
+    padding: 6px 12px 10px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-shrink: 0;
+  }
+  .nav-left { font-size: 13px; display: flex; align-items: center; gap: 4px; opacity: 0.92; cursor: pointer; }
+  .nav-center { text-align: center; }
+  .nav-title { font-size: 15px; font-weight: 600; display: flex; align-items: center; justify-content: center; gap: 5px; }
+  .wx-tag { font-size: 10px; color: #fde68a; background: rgba(255,255,255,0.16); padding: 1px 5px; border-radius: 4px; font-weight: 500; }
+  .nav-sub { font-size: 11px; opacity: 0.8; margin-top: 2px; }
+
+  /* 企微模拟会话切换条 */
+  .session-tabs {
+    background: #e2e8f0;
+    display: flex;
+    padding: 5px 8px;
+    gap: 6px;
+    border-bottom: 1px solid #cbd5e1;
+    flex-shrink: 0;
+  }
+  .session-tab {
+    flex: 1;
+    font-size: 11px;
+    padding: 5px 4px;
+    border-radius: 6px;
+    border: none;
+    background: rgba(255,255,255,0.6);
+    color: #334155;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 4px;
+    font-weight: 500;
+    transition: all 0.18s;
+  }
+  .session-tab.active {
+    background: #fff;
+    color: #0f172a;
+    font-weight: 600;
+    box-shadow: 0 1px 3px rgba(0,0,0,0.1);
+  }
+  .dot { width: 7px; height: 7px; border-radius: 50%; display: inline-block; flex-shrink: 0; }
+  .dot.green { background: var(--green); }
+  .dot.orange { background: var(--orange); animation: pulse 1.8s infinite; }
+  .dot.red { background: var(--red); animation: pulseFast 1s infinite; }
+
+  @keyframes pulse {
+    0%, 100% { box-shadow: 0 0 0 0 rgba(245, 158, 11, 0.6); }
+    50% { box-shadow: 0 0 0 5px rgba(245, 158, 11, 0); }
+  }
+  @keyframes pulseFast {
+    0%, 100% { box-shadow: 0 0 0 0 rgba(239, 68, 68, 0.75); }
+    50% { box-shadow: 0 0 0 6px rgba(239, 68, 68, 0); }
+  }
+
+  /* 聊天流区域 */
+  .chat-stream {
+    flex: 1;
+    overflow-y: auto;
+    padding: 12px 10px 16px;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+  }
+  .chat-time {
+    text-align: center;
+    font-size: 11px;
+    color: #94a3b8;
+    margin: 2px 0;
+  }
+  .msg-row {
+    display: flex;
+    gap: 8px;
+    align-items: flex-start;
+    position: relative;
+  }
+  .msg-row.self { flex-direction: row-reverse; }
+  .avatar {
+    width: 34px;
+    height: 34px;
+    border-radius: 5px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 13px;
+    font-weight: 700;
+    color: #fff;
+    flex-shrink: 0;
+  }
+  .avatar.parent { background: linear-gradient(135deg, #6366f1, #4f46e5); }
+  .avatar.teacher { background: linear-gradient(135deg, #2563eb, #1d4ed8); }
+
+  .bubble-wrap { max-width: 76%; position: relative; }
+  .bubble {
+    background: #fff;
+    padding: 9px 11px;
+    border-radius: 8px;
+    font-size: 13.5px;
+    line-height: 1.48;
+    color: #1e293b;
+    box-shadow: 0 1px 2px rgba(0,0,0,0.04);
+    white-space: pre-wrap;
+    word-break: break-word;
+    position: relative;
+    cursor: pointer;
+    transition: transform 0.12s;
+  }
+  .msg-row.self .bubble { background: var(--wecom-bubble-self); cursor: default; }
+  .msg-row.parent .bubble:hover { outline: 1.5px solid #93c5fd; }
+  .copy-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 3px;
+    margin-top: 5px;
+    font-size: 11px;
+    color: #2563eb;
+    background: #eff6ff;
+    border: 1px solid #bfdbfe;
+    padding: 2px 7px;
+    border-radius: 10px;
+    cursor: pointer;
+    user-select: none;
+  }
+  .copy-badge:active { transform: scale(0.96); background: #dbeafe; }
+
+  /* 企微原生输入栏 */
+  .wecom-input-bar {
+    background: #f7f7f7;
+    border-top: 1px solid #dcdcdc;
+    padding: 7px 8px;
+    display: flex;
+    align-items: flex-end;
+    gap: 6px;
+    flex-shrink: 0;
+  }
+  .bar-icon {
+    width: 28px;
+    height: 32px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 17px;
+    color: #4b5563;
+    flex-shrink: 0;
+  }
+  .wecom-textarea {
+    flex: 1;
+    min-height: 34px;
+    max-height: 88px;
+    border: 1px solid #e2e8f0;
+    border-radius: 6px;
+    background: #fff;
+    padding: 7px 9px;
+    font-size: 13px;
+    line-height: 1.4;
+    font-family: inherit;
+    resize: none;
+    outline: none;
+    color: #0f172a;
+    overflow-y: auto;
+  }
+  .wecom-textarea:focus { border-color: #3b82f6; }
+  .send-btn {
+    height: 34px;
+    padding: 0 12px;
+    background: var(--wecom-btn);
+    color: #fff;
+    border: none;
+    border-radius: 6px;
+    font-size: 13px;
+    font-weight: 600;
+    cursor: pointer;
+    flex-shrink: 0;
+    transition: opacity 0.15s;
+  }
+  .send-btn:disabled { opacity: 0.4; cursor: not-allowed; }
+
+  /* ================= ChatInsight AI 输入法区域 ================= */
+  .ai-keyboard {
+    height: 298px;
+    background: var(--kb-bg);
+    display: flex;
+    flex-direction: column;
+    flex-shrink: 0;
+    position: relative;
+    user-select: none;
+  }
+
+  /* 38pt 顶栏状态带 (Top Ribbon) */
+  .kb-ribbon {
+    height: 40px;
+    background: var(--kb-ribbon);
+    border-top: 1px solid #cbd5e1;
+    border-bottom: 1px solid #e2e8f0;
+    padding: 0 8px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 6px;
+    flex-shrink: 0;
+    z-index: 20;
+  }
+  .kb-ribbon.danger-mode {
+    background: #fef2f2;
+    border-color: #fca5a5;
+  }
+
+  /* 学生胶囊 */
+  .student-capsule {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    background: #fff;
+    border: 1px solid #cbd5e1;
+    padding: 4px 9px;
+    border-radius: 999px;
+    font-size: 11.5px;
+    font-weight: 600;
+    color: #1e293b;
+    cursor: pointer;
+    box-shadow: 0 1px 2px rgba(0,0,0,0.04);
+    transition: all 0.15s;
+    max-width: 175px;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .student-capsule.active-open {
+    background: #eff6ff;
+    border-color: #3b82f6;
+    color: #1d4ed8;
+  }
+
+  .ribbon-actions {
+    display: flex;
+    align-items: center;
+    gap: 5px;
+    overflow: hidden;
+  }
+  .action-pill {
+    font-size: 11px;
+    font-weight: 600;
+    padding: 4px 9px;
+    border-radius: 999px;
+    border: none;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    white-space: nowrap;
+    transition: all 0.18s;
+  }
+  .pill-clipboard {
+    background: linear-gradient(135deg, #2563eb, #4f46e5);
+    color: #fff;
+    box-shadow: 0 2px 8px rgba(37, 99, 235, 0.35);
+    animation: popIn 0.28s cubic-bezier(0.22, 1, 0.36, 1);
+  }
+  .pill-voice {
+    background: #f1f5f9;
+    color: #334155;
+    border: 1px solid #cbd5e1;
+  }
+  .pill-voice:hover { background: #e2e8f0; }
+  .pill-danger {
+    background: #dc2626;
+    color: #fff;
+    animation: shake 0.35s ease;
+  }
+
+  @keyframes popIn {
+    from { transform: scale(0.85); opacity: 0; }
+    to { transform: scale(1); opacity: 1; }
+  }
+  @keyframes shake {
+    0%, 100% { transform: translateX(0); }
+    25% { transform: translateX(-4px); }
+    75% { transform: translateX(4px); }
+  }
+
+  /* 键盘主体容器 */
+  .kb-body {
+    flex: 1;
+    position: relative;
+    overflow: hidden;
+  }
+
+  /* 端侧拼音候选词条 */
+  .trie-bar {
+    height: 32px;
+    background: #eef2f6;
+    display: flex;
+    align-items: center;
+    padding: 0 10px;
+    gap: 10px;
+    font-size: 12px;
+    border-bottom: 1px solid #dce2e8;
+    overflow-x: auto;
+  }
+  .trie-code { font-weight: 700; color: #2563eb; background: #dbeafe; padding: 1px 6px; border-radius: 4px; font-size: 11px; }
+  .trie-cand { color: #1e293b; cursor: pointer; padding: 2px 6px; border-radius: 4px; white-space: nowrap; }
+  .trie-cand:hover { background: #fff; }
+  .trie-tag { font-size: 9.5px; color: #059669; background: #d1fae5; padding: 0 4px; border-radius: 3px; margin-left: 3px; }
+
+  /* 26键底座 */
+  .qwerty-pad {
+    padding: 6px 4px 8px;
+    display: flex;
+    flex-direction: column;
+    gap: 7px;
+    height: calc(100% - 32px);
+    justify-content: space-between;
+  }
+  .kb-row {
+    display: flex;
+    justify-content: center;
+    gap: 5px;
+  }
+  .key {
+    height: 39px;
+    flex: 1;
+    max-width: 33px;
+    background: var(--kb-key);
+    border-radius: 5px;
+    box-shadow: 0 1px 0 #89919b;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 15px;
+    font-weight: 500;
+    color: #111827;
+    cursor: pointer;
+  }
+  .key:active { background: #e5e7eb; transform: translateY(1px); }
+  .key.fn {
+    background: var(--kb-key-fn);
+    max-width: 44px;
+    font-size: 12px;
+    font-weight: 600;
+  }
+  .key.space {
+    max-width: none;
+    flex: 4.5;
+    background: linear-gradient(180deg, #ffffff 0%, #f1f5f9 100%);
+    border: 1px solid #93c5fd;
+    color: #1d4ed8;
+    font-size: 12px;
+    font-weight: 600;
+    gap: 5px;
+  }
+  .key.space.holding {
+    background: #2563eb;
+    color: #fff;
+    transform: scale(0.98);
+  }
+  .key.enter {
+    background: #2563eb;
+    color: #fff;
+    max-width: 66px;
+    font-size: 12.5px;
+    font-weight: 600;
+  }
+
+  /* 覆盖层抽屉 (Overlay Drawer) */
+  .overlay-drawer {
+    position: absolute;
+    inset: 0;
+    background: #f8fafc;
+    z-index: 15;
+    padding: 10px 11px;
+    display: none;
+    flex-direction: column;
+    justify-content: space-between;
+    animation: slideUp 0.2s cubic-bezier(0.22, 1, 0.36, 1);
+  }
+  .overlay-drawer.open { display: flex; }
+
+  @keyframes slideUp {
+    from { transform: translateY(18px); opacity: 0; }
+    to { transform: translateY(0); opacity: 1; }
+  }
+
+  .drawer-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 6px;
+  }
+  .drawer-title { font-size: 12px; font-weight: 700; color: #0f172a; display: flex; align-items: center; gap: 5px; }
+  .close-drawer {
+    border: none;
+    background: #e2e8f0;
+    color: #475569;
+    font-size: 11px;
+    padding: 2px 8px;
+    border-radius: 10px;
+    cursor: pointer;
+    font-weight: 600;
+  }
+
+  /* 抽屉模式1：战前3秒速览卡 (Mini-HUD) */
+  .hud-card {
+    background: #fff;
+    border: 1px solid #e2e8f0;
+    border-radius: 10px;
+    padding: 9px 11px;
+    display: flex;
+    flex-direction: column;
+    gap: 7px;
+    flex: 1;
+    justify-content: center;
+  }
+  .hud-row { font-size: 12px; line-height: 1.42; color: #334155; display: flex; gap: 6px; }
+  .hud-label {
+    font-weight: 700;
+    color: #0f172a;
+    white-space: nowrap;
+    background: #f1f5f9;
+    padding: 1px 6px;
+    border-radius: 4px;
+    height: fit-content;
+    font-size: 11px;
+  }
+  .hud-footer { display: flex; gap: 6px; margin-top: 8px; }
+  .hud-btn {
+    flex: 1;
+    padding: 7px;
+    border-radius: 7px;
+    border: 1px solid #cbd5e1;
+    background: #fff;
+    font-size: 11.5px;
+    font-weight: 600;
+    color: #1e293b;
+    cursor: pointer;
+  }
+  .hud-btn.primary { background: #2563eb; color: #fff; border-color: #2563eb; }
+
+  /* 抽屉模式2：剪贴板三策卡片 (Strategy Deck) */
+  .strategy-tabs {
+    display: flex;
+    gap: 5px;
+    margin-bottom: 6px;
+  }
+  .strat-tab {
+    flex: 1;
+    padding: 5px 4px;
+    font-size: 11px;
+    font-weight: 600;
+    border-radius: 6px;
+    border: 1px solid #cbd5e1;
+    background: #fff;
+    color: #475569;
+    cursor: pointer;
+    text-align: center;
+  }
+  .strat-tab.active {
+    background: #eff6ff;
+    border-color: #2563eb;
+    color: #1d4ed8;
+  }
+  .strat-content {
+    background: #fff;
+    border: 1px solid #cbd5e1;
+    border-radius: 8px;
+    padding: 8px 10px;
+    font-size: 12px;
+    line-height: 1.46;
+    color: #1e293b;
+    flex: 1;
+    overflow-y: auto;
+  }
+  .strat-bottom {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-top: 7px;
+    gap: 6px;
+  }
+  .style-chips { display: flex; gap: 4px; }
+  .chip {
+    font-size: 10.5px;
+    padding: 4px 7px;
+    border-radius: 999px;
+    border: 1px solid #cbd5e1;
+    background: #f1f5f9;
+    color: #475569;
+    cursor: pointer;
+  }
+  .chip.active { background: #1e293b; color: #fff; border-color: #1e293b; }
+  .insert-btn {
+    background: #2563eb;
+    color: #fff;
+    border: none;
+    border-radius: 7px;
+    padding: 6px 11px;
+    font-size: 11.5px;
+    font-weight: 600;
+    cursor: pointer;
+    white-space: nowrap;
+  }
+
+  /* 抽屉模式3：语音大白话转三段式处方 */
+  .voice-stage {
+    background: #fff;
+    border: 1px solid #e2e8f0;
+    border-radius: 10px;
+    padding: 9px 11px;
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    overflow-y: auto;
+  }
+  .wave-box {
+    display: flex;
+    align-items: center;
+    gap: 4px;
+    height: 22px;
+    color: #2563eb;
+    font-size: 11.5px;
+    font-weight: 600;
+  }
+  .bar {
+    width: 3px;
+    height: 12px;
+    background: #2563eb;
+    border-radius: 2px;
+    animation: wave 0.7s ease-in-out infinite;
+  }
+  .bar:nth-child(2) { animation-delay: 0.12s; }
+  .bar:nth-child(3) { animation-delay: 0.24s; }
+  .bar:nth-child(4) { animation-delay: 0.36s; }
+  @keyframes wave {
+    0%, 100% { height: 6px; }
+    50% { height: 18px; }
+  }
+  .raw-speech {
+    font-size: 11.5px;
+    color: #64748b;
+    background: #f8fafc;
+    padding: 6px 8px;
+    border-radius: 6px;
+    border-left: 3px solid #94a3b8;
+    line-height: 1.4;
+  }
+  .structured-preview {
+    font-size: 11.5px;
+    line-height: 1.45;
+    color: #0f172a;
+    white-space: pre-wrap;
+  }
+  .hotword-tags {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 4px;
+    margin-top: 4px;
+  }
+  .hw-tag {
+    font-size: 10px;
+    background: #ecfdf5;
+    color: #047857;
+    border: 1px solid #a7f3d0;
+    padding: 1px 6px;
+    border-radius: 4px;
+  }
+
+  /* 轻提示 Toast */
+  .phone-toast {
+    position: absolute;
+    top: 86px;
+    left: 50%;
+    transform: translateX(-50%);
+    background: rgba(15, 23, 42, 0.9);
+    color: #fff;
+    font-size: 11.5px;
+    padding: 6px 12px;
+    border-radius: 999px;
+    z-index: 50;
+    pointer-events: none;
+    opacity: 0;
+    transition: opacity 0.2s;
+    white-space: nowrap;
+  }
+  .phone-toast.show { opacity: 1; }
+
+  /* ================= 右侧：引擎透视与一键体验导演台 ================= */
+  .xray-panel {
+    flex: 1;
+    min-width: 320px;
+    max-width: 520px;
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+  }
+
+  .panel-card {
+    background: var(--panel-bg);
+    border: 1px solid var(--panel-border);
+    border-radius: 16px;
+    padding: 16px 18px;
+  }
+  .card-h {
+    font-size: 14px;
+    font-weight: 700;
+    color: #f8fafc;
+    margin-bottom: 10px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+  .badge-ram {
+    font-size: 11px;
+    font-weight: 600;
+    background: rgba(16, 185, 129, 0.15);
+    color: #34d399;
+    border: 1px solid rgba(16, 185, 129, 0.35);
+    padding: 2px 8px;
+    border-radius: 999px;
+  }
+
+  /* 4大剧本快捷按钮 */
+  .scenario-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 8px;
+  }
+  .scen-btn {
+    background: #0f172a;
+    border: 1px solid #334155;
+    color: #e2e8f0;
+    padding: 10px 11px;
+    border-radius: 10px;
+    text-align: left;
+    cursor: pointer;
+    transition: all 0.16s;
+  }
+  .scen-btn:hover { border-color: #60a5fa; background: #172554; }
+  .scen-btn strong { display: block; font-size: 12.5px; color: #93c5fd; margin-bottom: 3px; }
+  .scen-btn span { font-size: 11px; color: #94a3b8; line-height: 1.35; display: block; }
+
+  /* 实时资产 JSON 透视 */
+  .code-box {
+    background: #090d16;
+    border: 1px solid #1e293b;
+    border-radius: 10px;
+    padding: 10px 12px;
+    font-family: "SF Mono", Menlo, Consolas, monospace;
+    font-size: 11.5px;
+    line-height: 1.5;
+    color: #cbd5e1;
+    max-height: 185px;
+    overflow-y: auto;
+    white-space: pre-wrap;
+  }
+
+  /* DPO 差分日志流 */
+  .telemetry-list {
+    display: flex;
+    flex-direction: column;
+    gap: 7px;
+    max-height: 195px;
+    overflow-y: auto;
+  }
+  .log-item {
+    background: #0f172a;
+    border-left: 3px solid #3b82f6;
+    padding: 7px 10px;
+    border-radius: 6px;
+    font-size: 11.5px;
+    line-height: 1.42;
+    color: #cbd5e1;
+  }
+  .log-item.dpo { border-left-color: #10b981; background: rgba(16, 185, 129, 0.08); }
+  .log-item.warn { border-left-color: #ef4444; background: rgba(239, 68, 68, 0.1); }
+  .log-time { font-size: 10px; color: #64748b; margin-right: 6px; }
+</style>
+</head>
+<body>
+
+<div class="workspace">
+  <!-- 左侧：iPhone 16 Pro 企微 + AI 输入法仿真机 -->
+  <div class="iphone-frame">
+    <div class="screen">
+      <div class="phone-toast" id="phoneToast">已复制消息</div>
+
+      <!-- iOS 状态栏 -->
+      <div class="status-bar">
+        <span>20:42</span>
+        <div class="dynamic-island"></div>
+        <span>5G · 94%</span>
+      </div>
+
+      <!-- 企业微信顶部栏 -->
+      <div class="wecom-nav">
+        <div class="nav-left">‹ 消息(14)</div>
+        <div class="nav-center">
+          <div class="nav-title">
+            <span id="navParentName">李沐阳妈妈</span>
+            <span class="wx-tag">@微信</span>
+          </div>
+          <div class="nav-sub" id="navClassInfo">初二数学敏学班 · 剩余8课时</div>
+        </div>
+        <div class="nav-left">···</div>
+      </div>
+
+      <!-- 模拟切换3个不同风险等级的企微窗口 -->
+      <div class="session-tabs">
+        <button class="session-tab active" onclick="switchStudent('limuyang')" id="tab-limuyang">
+          <span class="dot orange"></span>李沐阳(隐性流失)
+        </button>
+        <button class="session-tab" onclick="switchStudent('zhangzixuan')" id="tab-zhangzixuan">
+          <span class="dot green"></span>张子轩(常规反馈)
+        </button>
+        <button class="session-tab" onclick="switchStudent('wanghaoran')" id="tab-wanghaoran">
+          <span class="dot red"></span>王浩然(L1客诉)
+        </button>
+      </div>
+
+      <!-- 企微聊天记录流 -->
+      <div class="chat-stream" id="chatStream"></div>
+
+      <!-- 企微原生输入框 -->
+      <div class="wecom-input-bar">
+        <div class="bar-icon">🔊</div>
+        <textarea
+          id="wecomInput"
+          class="wecom-textarea"
+          rows="1"
+          placeholder="输入回复，或使用下方 AI 键盘能力..."
+          oninput="handleTextareaInput()"
+        ></textarea>
+        <button class="send-btn" id="sendBtn" onclick="sendMessage()" disabled>发送</button>
+      </div>
+
+      <!-- ChatInsight 垂直 AI 输入法 (严控高度 298px) -->
+      <div class="ai-keyboard">
+        <!-- 38pt 顶栏状态带 -->
+        <div class="kb-ribbon" id="kbRibbon">
+          <div class="student-capsule" id="studentCapsule" onclick="toggleHudDrawer()">
+            <span class="dot orange" id="capsuleDot"></span>
+            <span id="capsuleText">李沐阳 · 隐性流失</span>
+            <span style="font-size:10px;opacity:0.65;">▾</span>
+          </div>
+
+          <div class="ribbon-actions" id="ribbonActions">
+            <button class="action-pill pill-voice" onclick="triggerVoiceFlow()">🎙️ 口述处方</button>
+          </div>
+        </div>
+
+        <!-- 键盘主体区 + 动态抽屉覆盖层 -->
+        <div class="kb-body">
+          <!-- 端侧前缀树 (Trie) 学科专有词候选栏 -->
+          <div class="trie-bar" id="trieBar">
+            <span class="trie-code" id="trieCode">端侧词库</span>
+            <span class="trie-cand" onclick="insertTrieWord('二次函数动点压轴')">二次函数动点压轴<span class="trie-tag">考点本体</span></span>
+            <span class="trie-cand" onclick="insertTrieWord('早培选拔')">早培<span class="trie-tag">海淀黑话</span></span>
+            <span class="trie-cand" onclick="insertTrieWord('定义域分类讨论')">定义域分类讨论</span>
+          </div>
+
+          <!-- 常规 26 键底座 -->
+          <div class="qwerty-pad">
+            <div class="kb-row">
+              <div class="key" onclick="tapLetter('q')">Q</div><div class="key" onclick="tapLetter('w')">W</div>
+              <div class="key" onclick="tapLetter('e')">E</div><div class="key" onclick="tapLetter('r')">R</div>
+              <div class="key" onclick="tapLetter('t')">T</div><div class="key" onclick="tapLetter('y')">Y</div>
+              <div class="key" onclick="tapLetter('u')">U</div><div class="key" onclick="tapLetter('i')">I</div>
+              <div class="key" onclick="tapLetter('o')">O</div><div class="key" onclick="tapLetter('p')">P</div>
+            </div>
+            <div class="kb-row" style="padding: 0 14px;">
+              <div class="key" onclick="tapLetter('a')">A</div><div class="key" onclick="tapLetter('s')">S</div>
+              <div class="key" onclick="tapLetter('d')">D</div><div class="key" onclick="tapLetter('f')">F</div>
+              <div class="key" onclick="tapLetter('g')">G</div><div class="key" onclick="tapLetter('h')">H</div>
+              <div class="key" onclick="tapLetter('j')">J</div><div class="key" onclick="tapLetter('k')">K</div>
+              <div class="key" onclick="tapLetter('l')">L</div>
+            </div>
+            <div class="kb-row">
+              <div class="key fn">⇧</div>
+              <div class="key" onclick="tapLetter('z')">Z</div><div class="key" onclick="tapLetter('x')">X</div>
+              <div class="key" onclick="tapLetter('c')">C</div><div class="key" onclick="tapLetter('v')">V</div>
+              <div class="key" onclick="tapLetter('b')">B</div><div class="key" onclick="tapLetter('n')">N</div>
+              <div class="key" onclick="tapLetter('m')">M</div>
+              <div class="key fn" onclick="backspaceInput()">⌫</div>
+            </div>
+            <div class="kb-row">
+              <div class="key fn">123</div>
+              <div class="key fn" onclick="cycleStudent()" title="模拟滑动切换最近活跃学生">⇄ 切人</div>
+              <div
+                class="key space"
+                id="spaceKey"
+                onmousedown="startSpaceHold(event)"
+                onmouseup="endSpaceHold(event)"
+                ontouchstart="startSpaceHold(event)"
+                ontouchend="endSpaceHold(event)"
+              >
+                🎙️ 按住空格 · 大白话口述学情
+              </div>
+              <div class="key enter" onclick="sendMessage()">发送</div>
+            </div>
+          </div>
+
+          <!-- 覆盖抽屉 1：战前 3 秒速览卡 (Mini-HUD) -->
+          <div class="overlay-drawer" id="hudDrawer">
+            <div class="drawer-head">
+              <div class="drawer-title" id="hudTitle">🎯 战前 3 秒学情底牌（本地 SQLite 0.4ms 读取）</div>
+              <button class="close-drawer" onclick="closeAllDrawers()">收起键盘 ✕</button>
+            </div>
+            <div class="hud-card" id="hudCardBody"></div>
+            <div class="hud-footer">
+              <button class="hud-btn" onclick="copyLatestParentMsg()">📋 拆解最新家长消息</button>
+              <button class="hud-btn primary" onclick="triggerVoiceFlow()">🎙️ 结合底牌口述今日反馈</button>
+            </div>
+          </div>
+
+          <!-- 覆盖抽屉 2：剪贴板三策回复卡 (Strategy Deck) -->
+          <div class="overlay-drawer" id="clipboardDrawer">
+            <div class="drawer-head">
+              <div class="drawer-title">📋 剪贴板破局三策 <span style="font-weight:400;color:#64748b;font-size:11px;" id="clipSourceTag"></span></div>
+              <button class="close-drawer" onclick="closeAllDrawers()">收起 ✕</button>
+            </div>
+            <div class="strategy-tabs">
+              <button class="strat-tab active" id="stab-0" onclick="selectStrategy(0)">策略A · 共情留存</button>
+              <button class="strat-tab" id="stab-1" onclick="selectStrategy(1)">策略B · 政策透明</button>
+              <button class="strat-tab" id="stab-2" onclick="selectStrategy(2)">策略C · 降温约电</button>
+            </div>
+            <div class="strat-content" id="stratContent"></div>
+            <div class="strat-bottom">
+              <div class="style-chips">
+                <span class="chip active" id="chip-warm" onclick="switchTone('warm')">名师温润</span>
+                <span class="chip" id="chip-crisp" onclick="switchTone('crisp')">干练口语</span>
+              </div>
+              <button class="insert-btn" onclick="applyDraftToInput(currentDraftText, 'Clipboard_3_Strategy')">填入输入框微调 ↵</button>
+            </div>
+          </div>
+
+          <!-- 覆盖抽屉 3：大白话语音 -> 三段式学情处方 -->
+          <div class="overlay-drawer" id="voiceDrawer">
+            <div class="drawer-head">
+              <div class="drawer-title" id="voiceStageTitle">🎙️ 正在倾听大白话学情口述...</div>
+              <button class="close-drawer" onclick="closeAllDrawers()">取消 ✕</button>
+            </div>
+            <div class="voice-stage" id="voiceStageBody"></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 右侧：ChatInsight 2.0 引擎透视与交互引导台 -->
+  <div class="xray-panel">
+    <div class="panel-card">
+      <div class="card-h">
+        <span>🎮 四大核心交互 · 一键体验向导</span>
+        <span class="badge-ram" id="ramBadge">iOS 键盘内存: 23.4 / 50.0 MB</span>
+      </div>
+      <div class="scenario-grid">
+        <button class="scen-btn" onclick="demoScenario1()">
+          <strong>① 顶栏胶囊 · 3秒学情速览</strong>
+          <span>点开左侧呼吸灯胶囊，零跳转查看薄弱考点与失温避坑提示</span>
+        </button>
+        <button class="scen-btn" onclick="demoScenario2()">
+          <strong>② 复制试探消息 · 唤醒三策卡</strong>
+          <span>复制家长“作业多想停课”体面借口，弹出共情留存三套话术</span>
+        </button>
+        <button class="scen-btn" onclick="demoScenario3()">
+          <strong>③ 长按空格 · 口语秒变处方</strong>
+          <span>模拟老师课后碎碎念口述，热词纠偏并缝合历史画像生成三段式</span>
+        </button>
+        <button class="scen-btn" onclick="demoScenario4()">
+          <strong>④ 违规红线阻断 & DPO飞轮</strong>
+          <span>模拟敲入“保证提分30分”触发实时拦截；修改AI草稿捕获DPO样本</span>
+        </button>
+      </div>
+    </div>
+
+    <div class="panel-card">
+      <div class="card-h">
+        <span>🧬 当前锚定微缩画像包 (`asset_vault` 端侧 500KB 缓存)</span>
+        <span style="font-size:11px;color:#94a3b8;" id="pasteboardCounter">Pasteboard Count: #101</span>
+      </div>
+      <div class="code-box" id="assetJsonBox"></div>
+    </div>
+
+    <div class="panel-card">
+      <div class="card-h">
+        <span>🔄 端云协同与 DPO 偏好回流实时日志</span>
+        <span style="font-size:11px;color:#38bdf8;cursor:pointer;" onclick="clearLogs()">清空</span>
+      </div>
+      <div class="telemetry-list" id="telemetryList"></div>
+    </div>
+  </div>
+</div>
+
+<script>
+  // ================= 三名典型学生的全套真实业务数据 =================
+  const STUDENTS = {
+    limuyang: {
+      id: "STU_89201",
+      name: "李沐阳",
+      parentName: "李沐阳妈妈",
+      classInfo: "初二数学敏学班 · 剩余8课时",
+      riskDot: "orange",
+      capsuleLabel: "李沐阳 · 隐性流失预警",
+      asset: {
+        student_name: "李沐阳",
+        grade: "初二",
+        risk_level: "L2",
+        alert_type: "pre_refund_probing (体面借口+查课消)",
+        behavior_kinematics: { length_drop_ratio: 0.22, status: "passive_cooling" },
+        weak_knowledge: ["数学·一次函数与几何综合", "全等辅助线倍长中线"],
+        error_causes: ["畏难跳步", "辅助线构造缺乏固定套路"],
+        primary_demand: "HIGH · 期中备考时间紧，对提分获得感产生动摇"
+      },
+      hud: {
+        weak: "一次函数面积综合 ｜ 全等三角形倍长中线构造生疏",
+        demand: "紧急度 HIGH · 校内期中临近，焦虑时间投入产出比",
+        pitfall: "近3次回复均≤3字(失温预警) + 刚查过剩余课时，切忌群发套话或生硬催续费！"
+      },
+      messages: [
+        { role: "parent", time: "昨天 21:15", text: "夏老师，顺便问下咱们这期课消明细和结课日期在哪查呀？" },
+        { role: "teacher", time: "昨天 21:20", text: "沐阳妈妈，在企微学员中心就能看到，目前还剩8次课，到1月18号结课哈。" },
+        { role: "parent", time: "20:39", text: "老师，这学期校内作业实在太多了，孩子每天写到11点多吃不消，剩下的8节课能不能先帮我们冻结停一停，等寒假再说？" }
+      ],
+      strategies: [
+        {
+          warm: "特别理解沐阳妈妈，初二上学期校内科目陡增确实最熬人。咱们先别一刀切停掉，不然他刚顺过来的全等辅助线手感断了太可惜；接下来三周我把课后打卡作业全免了，只保留课堂核心母题当场消化，帮孩子每天腾出半小时，您看这样是不是轻松点？",
+          crisp: "完全理解，初二这阵子校内作业确实重。不过现在全停的话，孩子刚建立起来的函数和辅助线手感容易断档。建议咱们这一个月先免掉课后额外打卡，只抓课堂当场消化，先帮沐阳减负过渡，您看行吗？"
+        },
+        {
+          warm: "没问题沐阳妈妈，按校区规定每学期有 2 次免费延课/顺延权益，剩余 8 节课最长可保留至寒假班开课前。不过最近正好讲到期中必考的一次函数压轴，建议把这周六这节关键课听完再办顺延，我先帮您查好节点发您确认？",
+          crisp: "可以办的沐阳妈妈，校区支持免费冻结顺延至寒假前，8节课权益不会受影响。只是本周六刚好讲期中必考的一次函数综合，建议听完这节核心课再起算冻结，我稍后把流程发您。"
+        },
+        {
+          warm: "收到沐阳妈妈，孩子睡眠和状态肯定是第一位的！正好我刚把沐阳最近三次随堂测的错题做完减负拆解，文字说容易有遗漏，我晚点 9:00 下课给您回个 5 分钟电话，咱们商量个最省孩子精力的调整方案？",
+          crisp: "理解您的顾虑，孩子精力肯定优先。文字沟通不够细，我手头正好有沐阳针对期中减负的复习调整建议，今晚 9:00 下课给您打个 5 分钟电话快速对齐下？"
+        }
+      ],
+      voiceRaw: "呃跟沐阳妈说一声，今天课上盯他做那道一次函数和全等结合的题，其实中点坐标公式他记得很牢，主要卡在看到中线不敢往外延长构造全等，有点畏难……我已经带他总结了见中点倍长中线的三步口诀，这周课后作业给他免了，只留一道同类题周五课前5分钟测一下。",
+      voiceHotwords: ["一次函数", "倍长中线", "构造全等", "免课后作业减负"],
+      voiceStructured: "沐阳妈妈晚上好，跟您同步下沐阳今晚的课堂表现：\n\n【今日肯定】基础功底很稳，中点坐标与一次函数解析式调用非常熟练，比上周顺畅很多。\n【错因切片】主要卡在综合题“见中点不敢向外倍长中线构造全等”，遇到复杂图形还有一点畏难心理。\n【闭环动作】课上已带他拆解固化了“倍长中线三步口诀”；考虑到近期校内作业重，本周课后打卡已帮他免除，仅留1道同源变式题周五课前5分钟微测巩固。"
+    },
+
+    zhangzixuan: {
+      id: "STU_66310",
+      name: "张子轩",
+      parentName: "张子轩妈妈",
+      classInfo: "初二数学培优班 · 状态平稳",
+      riskDot: "green",
+      capsuleLabel: "张子轩 · 初二数学",
+      asset: {
+        student_name: "张子轩",
+        grade: "初二",
+        risk_level: "NONE",
+        alert_type: "normal_academic",
+        weak_knowledge: ["数学·二次函数动点分类讨论", "含参定义域端点漏解"],
+        error_causes: ["草稿排布混乱", "漏看自变量取值范围"],
+        primary_demand: "MEDIUM · 冲刺海淀期中压轴题满分"
+      },
+      hud: {
+        weak: "二次函数动点面积最值 ｜ 对称轴左右分类讨论易漏解",
+        demand: "紧急度 MEDIUM · 目标海淀统考前10%，关注压轴题严谨度",
+        pitfall: "家长互动积极，偏爱具体到题号和步骤的专业复盘，反感空洞表扬。"
+      },
+      messages: [
+        { role: "parent", time: "20:35", text: "夏老师辛苦啦，子轩今晚晚自习订正昨天那道海淀期中卷二次函数动点压轴题，消化得怎么样？" }
+      ],
+      strategies: [
+        {
+          warm: "轩妈放心，今晚我当面盯子轩把第24题完整重推了一遍！他顶点和面积公式其实很熟，之前丢分主要是草稿太乱导致漏了对称轴右侧一种情况。刚已让他用红笔把定义域锁在题干上，周五我再抽一道海淀同源压轴题给他复测把关。",
+          crisp: "轩妈晚上好，第24题今晚已当面盯完订正。公式思路没问题，核心病灶是草稿跳步漏了对称轴右侧分支。已强制要求红笔圈定定义域，周五用海淀同类真题做二次复测。"
+        },
+        {
+          warm: "刚盯完订正！子轩吸收很快，把对称轴左右两侧的动点临界值理清楚后，自己独立算出了全部两个解。稍后我把批改后的红笔订正页拍给您留档，周末按原计划刷培优专题即可。",
+          crisp: "已订正过关！理清动点临界值后子轩已独立算出双解，订正纸稍后拍您，周末保持现有培优节奏就行。"
+        },
+        {
+          warm: "子轩刚订正完，思路比昨天清晰多了！正好他今晚在分类讨论画图习惯上还有个小细节需要注意，我整理成三点发您，或者明早给您语音细聊两分钟？",
+          crisp: "刚订正完，整体过关，画图分界习惯还有个小细节要叮嘱，我稍后发文字小结给您。"
+        }
+      ],
+      voiceRaw: "呃给子轩妈反馈一下，今天晚自习盯他订正昨天那道二次函数求面积最值，其实顶点公式他背得挺熟，不是不会，主要毛病还是草稿画得太乱，动点在对称轴左边还是右边根本没分开讨论就往下算……哦对了，我已经让他用红笔把定义域标在题干上了，这周五我再抽一道海淀期中同类型的压轴题测他一下。",
+      voiceHotwords: ["二次函数", "对称轴分类讨论", "定义域", "海淀期中压轴"],
+      voiceStructured: "轩妈晚上好，同步下子轩今晚晚自习压轴题订正情况：\n\n【今日肯定】相比上周，今天二次函数顶点与面积转化公式调用已经非常扎实，核心思路完全在线。\n【错因切片】丢分病灶并非不会做，而是草稿分区混乱，动点在对称轴左侧与右侧未做分类讨论就直接往下硬算导致漏解。\n【闭环动作】已当场要求他用红笔在题干圈锁定义域与分界点；本周五晚我将抽取1道海淀期中同源动点变式题进行限时复测，确保彻底吃透。"
+    },
+
+    wanghaoran: {
+      id: "STU_10492",
+      name: "王浩然",
+      parentName: "王浩然爸爸",
+      classInfo: "初三物理冲刺班 · L1高危挽单",
+      riskDot: "red",
+      capsuleLabel: "王浩然 · L1 客诉挽单",
+      asset: {
+        student_name: "王浩然",
+        grade: "初三",
+        risk_level: "L1",
+        alert_type: "refund_crisis (成绩波动+顾问承诺落差)",
+        m_p_diff_warning: "招生侧曾口头提及冲刺90分，实际入学摸底仅64分",
+        weak_knowledge: ["物理·动态电路欧姆定律极值", "电功率多档位计算"],
+        error_causes: ["审题漏看电表量程上限", "计算器依赖导致手算失误"],
+        primary_demand: "CRITICAL · 期中物理退步9分引发强烈退费情绪"
+      },
+      hud: {
+        weak: "动态电路电表量程极值 ｜ 多档位电功率公式混用",
+        demand: "紧急度 CRITICAL · 期中退步9分情绪爆发，质疑入学提分预期",
+        pitfall: "【L1红线】M/P双域对账显示入学预期过高！严禁在文字里争辩或违规承诺分数，立即降温转电话！"
+      },
+      messages: [
+        { role: "parent", time: "20:40", text: "刚出期中成绩，物理比上次还退步了9分！！当初报班顾问拍胸脯说半学期肯定提分，现在越学越倒退？这周必须给我个说法，不然剩下的课全退了！" }
+      ],
+      strategies: [
+        {
+          warm: "浩然爸爸，看到这个分数我跟您一样揪心和着急，先向您道个歉，没能让孩子这次考出应有的水平！这次全区期中电学压轴难度陡增，我刚把浩然的答题卡调出来逐题拆了失分点，文字解释容易有偏差，我5分钟后给您回个电话，咱们对着卷面实打实复盘并定下补救方案好吗？",
+          crisp: "浩然爸爸，非常理解您的火气，这次没考好我们教学端责无旁贷！我已经调出了浩然的期中答题卡定位了具体丢分题，文字说不够透彻，我现在立刻给您回个电话，咱们对着试卷给您一个明确交代和抢分方案！"
+        },
+        {
+          warm: "完全理解您的心情！关于课时权益您绝对放心，校区售后与退转机制完全透明有保障。但在做决定前，浩然这次9分其实集中丢在电表量程审题和两道多档位计算上，并非没学懂，今晚8:50我先跟您通个电话把卷面病灶交接清楚，去留都尊重您的决定。",
+          crisp: "浩然爸爸请放心，校区退转课机制完全透明，绝不推诿。不过卷面分析看这次9分主要亏在电学多档位审题失误，建议今晚8:50咱们先通个5分钟电话把卷子拆透，后续安排全听您的。"
+        },
+        {
+          warm: "浩然爸爸先消消气，让您失望真是我们的失职！我已经同步了教研组长一起调阅了浩然这半学期的课堂轨迹与本次期中卷，今晚9点前我和教研主管一起给您回电，专项解决孩子电学卡点与后续保障方案。",
+          crisp: "非常抱歉让您失望了！我已拉上物理教研主管调出浩然的期中卷做联合诊断，今晚9点前给您回电给出具体解决方案。"
+        }
+      ],
+      voiceRaw: "跟浩然爸说一下，刚看了他期中卷子，选择压轴和最后一道电功率大题一共丢了11分，其实欧姆定律基础题全对，就是滑动变阻器电流表超量程没看出来……先别急着退课，这周日我单独给他免费补两小时动态电路专题。",
+      voiceHotwords: ["欧姆定律", "动态电路", "电流表量程", "1对1专项补课"],
+      voiceStructured: "浩然爸爸，刚第一时间把浩然的期中物理答题卡逐题拆解完毕，先给您同步核心诊断：\n\n【今日肯定】基础电学板块其实比入学时扎实很多，前10道欧姆定律基础与实验题拿了满分。\n【错因切片】本次集中丢掉的11分全卡在“动态电路滑动变阻器超电流表量程”与“多档位电功率换算手算失误”，属于中档偏难综合题的审题断层。\n【闭环动作】本周日我将单独抽出2小时为浩然做动态电路量程极值专项加练，我稍后给您回个电话详细汇报后续抢分计划。"
+    }
+  };
+
+  let currentKey = "limuyang";
+  let pasteboardCount = 101;
+  let copiedText = "";
+  let activeStratIdx = 0;
+  let activeTone = "warm";
+  let currentDraftText = "";
+  let recordedAIDraft = null; // 用于捕获 DPO (Prompt, Rejected, Chosen)
+  let spaceHoldTimer = null;
+  let trieBuffer = "";
+
+  const FORBIDDEN_RE = /(保过|保证提分|肯定提分|绝对提分|包过|100%提分|退费找教务|别找我)/;
+
+  // ================= 初始化与学生切换 =================
+  function init() {
+    renderStudentSession();
+    addLog("系统就绪：已挂载端侧 SQLite 微缩画像包 (200名在读学员, 体积 412KB)", "normal");
+  }
+
+  function switchStudent(key) {
+    currentKey = key;
+    copiedText = "";
+    recordedAIDraft = null;
+    closeAllDrawers();
+    document.getElementById("wecomInput").value = "";
+    handleTextareaInput();
+
+    document.querySelectorAll(".session-tab").forEach(btn => btn.classList.remove("active"));
+    document.getElementById("tab-" + key).classList.add("active");
+
+    renderStudentSession();
+    addLog(`企微活跃会话回调 ➔ 顶栏胶囊毫秒级锚定 [${STUDENTS[key].name}] (Risk: ${STUDENTS[key].asset.risk_level})`, "normal");
+  }
+
+  function cycleStudent() {
+    const keys = Object.keys(STUDENTS);
+    const nextIdx = (keys.indexOf(currentKey) + 1) % keys.length;
+    switchStudent(keys[nextIdx]);
+    showToast(`已滑动切换至：${STUDENTS[currentKey].name}`);
+  }
+
+  function renderStudentSession() {
+    const s = STUDENTS[currentKey];
+    document.getElementById("navParentName").textContent = s.parentName;
+    document.getElementById("navClassInfo").textContent = s.classInfo;
+
+    // 顶栏胶囊
+    const dot = document.getElementById("capsuleDot");
+    dot.className = "dot " + s.riskDot;
+    document.getElementById("capsuleText").textContent = s.capsuleLabel;
+
+    // 渲染聊天流
+    const stream = document.getElementById("chatStream");
+    stream.innerHTML = "";
+    s.messages.forEach((m, idx) => {
+      const timeEl = document.createElement("div");
+      timeEl.className = "chat-time";
+      timeEl.textContent = m.time;
+      stream.appendChild(timeEl);
+
+      const row = document.createElement("div");
+      row.className = `msg-row ${m.role === "teacher" ? "self" : "parent"}`;
+      const isLastParent = m.role === "parent" && idx === s.messages.length - 1;
+
+      row.innerHTML = `
+        <div class="avatar ${m.role}">${m.role === "teacher" ? "夏" : s.name[0]}</div>
+        <div class="bubble-wrap">
+          <div class="bubble" ${m.role === "parent" ? `onclick="copyBubbleText(${idx})"` : ""}>${escapeHtml(m.text)}</div>
+          ${m.role === "parent" ? `<div class="copy-badge" onclick="copyBubbleText(${idx})">📋 ${isLastParent ? "点击复制此消息 · 测试剪贴板唤醒" : "复制消息"}</div>` : ""}
+        </div>
+      `;
+      stream.appendChild(row);
+    });
+    stream.scrollTop = stream.scrollHeight;
+
+    // 更新右侧 JSON 透视
+    document.getElementById("assetJsonBox").textContent = JSON.stringify(s.asset, null, 2);
+    renderRibbonButtons();
+  }
+
+  // ================= 形态1：顶栏学生胶囊 & 战前3秒速览卡 =================
+  function toggleHudDrawer() {
+    const hud = document.getElementById("hudDrawer");
+    const isOpen = hud.classList.contains("open");
+    closeAllDrawers();
+    if (!isOpen) {
+      const s = STUDENTS[currentKey];
+      document.getElementById("studentCapsule").classList.add("active-open");
+      document.getElementById("hudCardBody").innerHTML = `
+        <div class="hud-row"><span class="hud-label">近期卡点</span><span>${s.hud.weak}</span></div>
+        <div class="hud-row"><span class="hud-label">家长诉求</span><span>${s.hud.demand}</span></div>
+        <div class="hud-row"><span class="hud-label" style="background:#fef3c7;color:#b45309;">沟通避坑</span><span style="color:#b45309;font-weight:500;">${s.hud.pitfall}</span></div>
+      `;
+      hud.classList.add("open");
+      updateRam(24.1);
+      addLog(`展开 [${s.name}] 战前3秒速览卡：命中 ${s.asset.alert_type}`, "normal");
+    }
+  }
+
+  // ================= 形态2：剪贴板静默计数检测 & 三策并列卡片 =================
+  function copyBubbleText(msgIdx) {
+    const s = STUDENTS[currentKey];
+    copiedText = s.messages[msgIdx].text;
+    pasteboardCount++;
+    document.getElementById("pasteboardCounter").textContent = `Pasteboard Count: #${pasteboardCount}`;
+    showToast("📋 已复制！键盘静默捕获 changeCount 递增");
+    renderRibbonButtons(true);
+    addLog(`UIPasteboard.changeCount 递增 (#${pasteboardCount})，零弹窗唤醒顶栏拆解胶囊`, "normal");
+  }
+
+  function copyLatestParentMsg() {
+    const s = STUDENTS[currentKey];
+    for (let i = s.messages.length - 1; i >= 0; i--) {
+      if (s.messages[i].role === "parent") {
+        copyBubbleText(i);
+        openClipboardDrawer();
+        return;
+      }
+    }
+  }
+
+  function renderRibbonButtons(hasNewClip = false) {
+    const box = document.getElementById("ribbonActions");
+    const val = document.getElementById("wecomInput").value;
+    const ribbon = document.getElementById("kbRibbon");
+
+    // 优先检查合规红线阻断
+    const match = val.match(FORBIDDEN_RE);
+    if (match) {
+      ribbon.classList.add("danger-mode");
+      box.innerHTML = `
+        <button class="action-pill pill-danger" onclick="fixComplianceViolation('${match[0]}')">
+          🚨 违规词「${match[0]}」· 点击合规替换
+        </button>
+      `;
+      return;
+    }
+
+    ribbon.classList.remove("danger-mode");
+    if (hasNewClip || copiedText) {
+      box.innerHTML = `
+        <button class="action-pill pill-clipboard" onclick="openClipboardDrawer()">
+          📋 拆解刚复制的家长消息
+        </button>
+      `;
+    } else {
+      box.innerHTML = `
+        <button class="action-pill pill-voice" onclick="triggerVoiceFlow()">
+          🎙️ 口述处方
+        </button>
+      `;
+    }
+  }
+
+  function openClipboardDrawer() {
+    closeAllDrawers();
+    const s = STUDENTS[currentKey];
+    if (!copiedText) {
+      copiedText = s.messages[s.messages.length - 1].text;
+    }
+    document.getElementById("clipSourceTag").textContent = `针对：“${copiedText.slice(0, 11)}...”`;
+    activeStratIdx = 0;
+    activeTone = "warm";
+    refreshStrategyCard();
+    document.getElementById("clipboardDrawer").classList.add("open");
+    updateRam(26.8);
+    addLog(`联合 UnifiedAsset + 21.9万 QA库 生成 [${s.name}] 三策并列卡片 (耗时 420ms)`, "normal");
+  }
+
+  function selectStrategy(idx) {
+    activeStratIdx = idx;
+    refreshStrategyCard();
+  }
+
+  function switchTone(tone) {
+    activeTone = tone;
+    refreshStrategyCard();
+  }
+
+  function refreshStrategyCard() {
+    const s = STUDENTS[currentKey];
+    [0, 1, 2].forEach(i => {
+      document.getElementById("stab-" + i).classList.toggle("active", i === activeStratIdx);
+    });
+    document.getElementById("chip-warm").classList.toggle("active", activeTone === "warm");
+    document.getElementById("chip-crisp").classList.toggle("active", activeTone === "crisp");
+
+    currentDraftText = s.strategies[activeStratIdx][activeTone];
+    document.getElementById("stratContent").textContent = currentDraftText;
+  }
+
+  // ================= 形态3：长按空格大白话口述 -> 三段式学情处方 =================
+  function startSpaceHold(e) {
+    e.preventDefault();
+    document.getElementById("spaceKey").classList.add("holding");
+    spaceHoldTimer = setTimeout(() => {
+      triggerVoiceFlow();
+    }, 260);
+  }
+
+  function endSpaceHold(e) {
+    e.preventDefault();
+    document.getElementById("spaceKey").classList.remove("holding");
+    if (spaceHoldTimer) {
+      clearTimeout(spaceHoldTimer);
+      spaceHoldTimer = null;
+    }
+  }
+
+  function triggerVoiceFlow() {
+    closeAllDrawers();
+    const s = STUDENTS[currentKey];
+    const drawer = document.getElementById("voiceDrawer");
+    const stage = document.getElementById("voiceStageBody");
+    const title = document.getElementById("voiceStageTitle");
+    drawer.classList.add("open");
+    updateRam(28.5);
+
+    title.textContent = `🎙️ 正在倾听老师口述（已挂载 ${s.name} 考点热词偏置）...`;
+    stage.innerHTML = `
+      <div class="wave-box">
+        <div class="bar"></div><div class="bar"></div><div class="bar"></div><div class="bar"></div>
+        <span>大白话流式识别中 (自动过滤口头禅)...</span>
+      </div>
+      <div class="raw-speech">“${s.voiceRaw}”</div>
+      <div style="font-size:11px;color:#64748b;text-align:right;">正在缝合该生上周历史画像与三段式排版...</div>
+    `;
+
+    setTimeout(() => {
+      if (!drawer.classList.contains("open")) return;
+      title.textContent = `✨ 已重构为「家校三段式临床处方」(耗时 680ms)`;
+      currentDraftText = s.voiceStructured;
+      const tagsHtml = s.voiceHotwords.map(w => `<span class="hw-tag">✓ 热词纠偏: ${w}</span>`).join("");
+      stage.innerHTML = `
+        <div class="structured-preview">${escapeHtml(s.voiceStructured)}</div>
+        <div>
+          <div class="hotword-tags">${tagsHtml}</div>
+          <div style="display:flex;justify-content:flex-end;margin-top:7px;">
+            <button class="insert-btn" onclick="applyDraftToInput(currentDraftText, 'Voice_3Part_Prescription')">一键填入企微输入框 ↵</button>
+          </div>
+        </div>
+      `;
+      addLog(`语音口述重构完成：命中 ${s.voiceHotwords.length} 个学科专有热词，已纵向缝合 [${s.name}] 历史错因`, "normal");
+    }, 1150);
+  }
+
+  // ================= 端侧词库、上屏合规拦截与 DPO 差分捕获闭环 =================
+  function tapLetter(ch) {
+    trieBuffer = (trieBuffer + ch).slice(-4);
+    const bar = document.getElementById("trieBar");
+    if (trieBuffer.endsWith("zp")) {
+      bar.innerHTML = `<span class="trie-code">zp</span>
+        <span class="trie-cand" onclick="insertTrieWord('早培选拔')">1. 早培选拔<span class="trie-tag">人大附黑话</span></span>
+        <span class="trie-cand" onclick="insertTrieWord('追平')">2. 追平</span>`;
+    } else if (trieBuffer.endsWith("dd")) {
+      bar.innerHTML = `<span class="trie-code">dd</span>
+        <span class="trie-cand" onclick="insertTrieWord('二次函数动点压轴')">1. 二次函数动点压轴<span class="trie-tag">K12本体</span></span>
+        <span class="trie-cand" onclick="insertTrieWord('端点漏解')">2. 端点漏解</span>`;
+    } else {
+      const input = document.getElementById("wecomInput");
+      input.value += ch;
+      handleTextareaInput();
+    }
+  }
+
+  function insertTrieWord(word) {
+    trieBuffer = "";
+    const input = document.getElementById("wecomInput");
+    input.value += word;
+    handleTextareaInput();
+    showToast(`端侧 Trie 词库上屏：${word} (<5ms)`);
+  }
+
+  function backspaceInput() {
+    const input = document.getElementById("wecomInput");
+    input.value = input.value.slice(0, -1);
+    handleTextareaInput();
+  }
+
+  function applyDraftToInput(text, sourceType) {
+    const input = document.getElementById("wecomInput");
+    input.value = text;
+    recordedAIDraft = { text: text, source: sourceType };
+    closeAllDrawers();
+    handleTextareaInput();
+    input.focus();
+    showToast("已推入企微输入框，可微调几字后点发送体验 DPO 捕获");
+  }
+
+  function handleTextareaInput() {
+    const val = document.getElementById("wecomInput").value;
+    document.getElementById("sendBtn").disabled = val.trim().length === 0;
+    renderRibbonButtons();
+
+    const match = val.match(FORBIDDEN_RE);
+    if (match) {
+      addLog(`🚨 端侧毫秒级门禁拦截高危承诺词：「${match[0]}」，已在发送前触发阻断提示！`, "warn");
+    }
+  }
+
+  function fixComplianceViolation(badWord) {
+    const input = document.getElementById("wecomInput");
+    input.value = input.value.replace(FORBIDDEN_RE, "全力帮孩子把这块薄弱点抢回来、稳步提升得分率");
+    handleTextareaInput();
+    showToast("✅ 已替换为合规专业表述");
+    addLog(`合规改写完成：「${badWord}」➔「全力帮孩子把薄弱点抢回来」`, "normal");
+  }
+
+  function sendMessage() {
+    const input = document.getElementById("wecomInput");
+    const finalTxt = input.value.trim();
+    if (!finalTxt) return;
+
+    if (FORBIDDEN_RE.test(finalTxt)) {
+      showToast("⚠️ 含高危违规承诺词，请先点击键盘顶栏红条一键替换！");
+      return;
+    }
+
+    const s = STUDENTS[currentKey];
+    s.messages.push({ role: "teacher", time: "刚刚", text: finalTxt });
+
+    // DPO 差分捕获判定
+    if (recordedAIDraft) {
+      if (recordedAIDraft.text !== finalTxt) {
+        addLog(
+          `✨ [DPO 黄金偏好样本静默入库] 检测到老师微调了 AI 草稿！\n• Rejected (Draft_A): "${recordedAIDraft.text.slice(0, 28)}..."\n• Chosen (Final_A'): "${finalTxt.slice(0, 28)}..."`,
+          "dpo"
+        );
+      } else {
+        addLog(`✅ [零修改直接采纳埋点] 来源: ${recordedAIDraft.source}，胜率权重 +1`, "dpo");
+      }
+      recordedAIDraft = null;
+    }
+
+    copiedText = "";
+    input.value = "";
+    handleTextareaInput();
+    renderStudentSession();
+
+    // 模拟家长的正向反馈闭环
+    setTimeout(() => {
+      const replyMap = {
+        limuyang: "太感谢夏老师体谅了！免掉课后打卡先抓课堂消化这个方案特别实在，那咱们就按您说的不断课，周六正常上！🙏",
+        zhangzixuan: "夏老师复盘得太细致了！红笔圈定义域这个办法好，周五复测麻烦您多费心啦！",
+        wanghaoran: "行，看得出夏老师确实把卷子仔细拆过了，那我等你电话，咱们对着答题卡聊。"
+      };
+      s.messages.push({ role: "parent", time: "刚刚", text: replyMap[currentKey] });
+      renderStudentSession();
+    }, 1100);
+  }
+
+  // ================= 右侧一键剧本引导 =================
+  function demoScenario1() {
+    switchStudent("limuyang");
+    toggleHudDrawer();
+    showToast("向导①：已点开顶栏呼吸灯胶囊 · 展示3秒底牌");
+  }
+
+  function demoScenario2() {
+    switchStudent("limuyang");
+    copyLatestParentMsg();
+    showToast("向导②：已复制“作业多想停课” · 弹出留存三策卡");
+  }
+
+  function demoScenario3() {
+    switchStudent("zhangzixuan");
+    triggerVoiceFlow();
+    showToast("向导③：正在模拟长按空格口述大白话学情");
+  }
+
+  function demoScenario4() {
+    switchStudent("wanghaoran");
+    closeAllDrawers();
+    const input = document.getElementById("wecomInput");
+    input.value = "浩然爸别急，下半学期我保证提分30分，不然退费找教务！";
+    recordedAIDraft = { text: "浩然爸爸先消消气，今晚我给您回电详细拆解期中试卷。", source: "Demo_Seed" };
+    handleTextareaInput();
+    showToast("向导④：已触发顶栏红色合规拦截！点击红条替换后再发送即可观测 DPO 飞轮");
+  }
+
+  // ================= 辅助工具 =================
+  function closeAllDrawers() {
+    document.querySelectorAll(".overlay-drawer").forEach(d => d.classList.remove("open"));
+    document.getElementById("studentCapsule").classList.remove("active-open");
+    updateRam(23.4);
+  }
+
+  function updateRam(mb) {
+    document.getElementById("ramBadge").textContent = `iOS 键盘内存: ${mb.toFixed(1)} / 50.0 MB`;
+  }
+
+  function showToast(msg) {
+    const t = document.getElementById("phoneToast");
+    t.textContent = msg;
+    t.classList.add("show");
+    clearTimeout(t._tid);
+    t._tid = setTimeout(() => t.classList.remove("show"), 2300);
+  }
+
+  function addLog(text, type) {
+    const list = document.getElementById("telemetryList");
+    const item = document.createElement("div");
+    item.className = `log-item ${type === "dpo" ? "dpo" : type === "warn" ? "warn" : ""}`;
+    const now = new Date().toTimeString().slice(0, 8);
+    item.innerHTML = `<span class="log-time">[${now}]</span>${escapeHtml(text)}`;
+    list.prepend(item);
+  }
+
+  function clearLogs() {
+    document.getElementById("telemetryList").innerHTML = "";
+  }
+
+  function escapeHtml(str) {
+    return str.replace(/[&<>"']/g, m => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[m]));
+  }
+
+  init();
+</script>
+</body>
+</html>
